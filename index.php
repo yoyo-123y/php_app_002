@@ -568,6 +568,19 @@ $questions = [
             color: white !important;
             background-color: rgba(0, 0, 255, 0.7) !important;
         }
+        .submitBut{
+            border: none;
+            border-radius: 10px;
+            font-size: 25px;
+            padding: 5px;
+            cursor: pointer;
+            background-color: rgba(0, 0, 255, 0.2) !important;
+            color: rgba(0, 0, 255, 1) !important;
+        }
+        .submitBut:hover{
+            color: white !important;
+            background-color: rgba(0, 0, 255, 0.7) !important;
+        }
     </style>
 </head>
 
@@ -588,7 +601,7 @@ $questions = [
                 </div>
             </div>
             <div class="subCont" id="cont2">
-                <h1>Count from 100 to 1</h1>
+                <h1>Add mr. to males and miss. to females</h1>
                 <div class="textPlace">
                     <?php
                     foreach ($names as $member) {
@@ -609,6 +622,7 @@ $questions = [
             </div>
             <script>
                 let var_arr=['quesA','quesB','quesC','quesD']
+                let var_arr_TOF=['quesT','quesF']
                 function selectChoosenMCQS (e,choosenOneVar,name,id){
                     e.target.classList.add("choosen_answer")
                     var_arr.forEach(element => {
@@ -620,6 +634,43 @@ $questions = [
                     });
                     choosenOneVar.value=name
                 };
+                function submitMCQS(choosenOneVar,id,correctAns){
+                    let errorProm=document.getElementById('showR'+id)
+                    if(choosenOneVar.value===''){
+                        errorProm.textContent="The input is empty"
+                        errorProm.style.color="red"
+                    }else if((choosenOneVar.value.substr(4,1)).toLowerCase()===correctAns){
+                        errorProm.textContent="Correct"
+                        errorProm.style.color="green"
+                    }else{
+                        errorProm.textContent="Incorrect"
+                        errorProm.style.color="red"
+                    }
+                }
+                function selectChoosenTOF (e,choosenOneVar,name,id){
+                    e.target.classList.add("choosen_answer")
+                    var_arr_TOF.forEach(element => {
+                        if(element!==name){
+                            let name2=element+id
+                            let theItem=document.getElementById(name2)
+                            theItem.classList.remove("choosen_answer")
+                        }
+                    });
+                    choosenOneVar.value=name=='quesT'?1:2
+                };
+                function submitTOF(choosenOneVar,id,correctAns){
+                    let errorProm=document.getElementById('showR'+id)
+                    if(choosenOneVar.value===0){
+                        errorProm.textContent="The input is empty"
+                        errorProm.style.color="red"
+                    }else if(choosenOneVar.value===correctAns){
+                        errorProm.textContent="Correct"
+                        errorProm.style.color="green"
+                    }else{
+                        errorProm.textContent="Incorrect"
+                        errorProm.style.color="red"
+                    }
+                }
             </script>
             <?php
             foreach ($questions as $question) {
@@ -644,7 +695,7 @@ $questions = [
                         </div>
                         <div class="recogArea">
                             <div class="resultShow" id="showR$contRID"></div>
-                            <button class="submit" id="submit$contRID">Submit</button>
+                            <button class="submitBut" id="submit$contRID" onclick="submitMCQS(contCO$contRID,$contRID,'$questionCorrect')">Submit</button>
                         </div>
                         <script>
                             var contCO$contRID = { value: '' };
@@ -655,19 +706,22 @@ $questions = [
                     $contRID=$question["id"];
                     $contID=$question["id"]+2;
                     $contQuestion=$question['question'];
-                    $questionCorrect=$question['correct'];
+                    $questionCorrect=$question['correct']?1:2;
                     echo <<<EOT
                     <div class="subCont" id="cont$contID">
                         <h1 class="questionTitle">This is question number $contRID</h1>
                         <h1 class="questionTitle">$contQuestion</h1>
                         <div class="questionsPlace">
-                            <div class="questionBut" id="quesT$contRID">True</div>
-                            <div class="questionBut" id="quesF$contRID">False</div>
+                            <div class="questionBut" id="quesT$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesT',$contRID)">True</div>
+                            <div class="questionBut" id="quesF$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesF',$contRID)">False</div>
                         </div>
                         <div class="recogArea">
                             <div class="resultShow" id="showR$contRID"></div>
-                            <button class="submit" id="submit$contRID">Submit</button>
+                            <button class="submitBut" id="submit$contRID" onclick="submitTOF(contCO$contRID,$contRID,$questionCorrect)">Submit</button>
                         </div>
+                        <script>
+                            var contCO$contRID = { value: 0 };
+                        </script>
                     </div>
                     EOT;
                 }
