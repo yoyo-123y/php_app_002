@@ -498,15 +498,15 @@ $questions = [
             position: absolute;
             right: 20px;
             top: 20px;
-            width: 50px;
+            width: 150px;
             height: 50px;
             border-radius: 5px;
             z-index: 10;
-            background-color: rgba(144, 124, 235, 1);
+            background-color: rgba(255, 244, 209, 1);
             cursor: pointer;
             color: rgba(255, 0, 0, 1);
             font-size: 30px;
-            display: none;
+            display: flex;
             justify-content: center;
             align-items: center;
         }
@@ -587,7 +587,7 @@ $questions = [
 <body>
     <div class="mainCont">
         <div class="mainSub">
-            <div class="optionListBox fa fa-bars"></div>
+            <div class="optionListBox" id="scoreShower">Score = 0</div>
             <div class="button fa fa-caret-left" onclick="button(1)"></div>
             <div class="subCont" id="cont1">
                 <h1>Get three random values from team array</h1>
@@ -621,9 +621,11 @@ $questions = [
                 </div>
             </div>
             <script>
+                let score=0;
                 let var_arr=['quesA','quesB','quesC','quesD']
                 let var_arr_TOF=['quesT','quesF']
-                function selectChoosenMCQS (e,choosenOneVar,name,id){
+                var scorePanel=document.getElementById('scoreShower')
+                function selectChoosenMCQS (e,choosenOneVar,name,id,correctAns){
                     e.target.classList.add("choosen_answer")
                     var_arr.forEach(element => {
                         if(element!==name){
@@ -633,21 +635,28 @@ $questions = [
                         }
                     });
                     choosenOneVar.value=name
+                    submitMCQS(choosenOneVar,id,correctAns)
                 };
                 function submitMCQS(choosenOneVar,id,correctAns){
                     let errorProm=document.getElementById('showR'+id)
-                    if(choosenOneVar.value===''){
-                        errorProm.textContent="The input is empty"
-                        errorProm.style.color="red"
-                    }else if((choosenOneVar.value.substr(4,1)).toLowerCase()===correctAns){
+                    console.log(score)
+                    if((choosenOneVar.value.substr(4,1)).toLowerCase()===correctAns){
                         errorProm.textContent="Correct"
                         errorProm.style.color="green"
+                        if(choosenOneVar.first===false){
+                            score++
+                            scorePanel.textContent="Score = "+score
+                            choosenOneVar.first=true;
+                        }
                     }else{
                         errorProm.textContent="Incorrect"
                         errorProm.style.color="red"
+                        if(choosenOneVar.first===false){
+                            choosenOneVar.first=true;
+                        }
                     }
                 }
-                function selectChoosenTOF (e,choosenOneVar,name,id){
+                function selectChoosenTOF (e,choosenOneVar,name,id,correctAns){
                     e.target.classList.add("choosen_answer")
                     var_arr_TOF.forEach(element => {
                         if(element!==name){
@@ -657,18 +666,24 @@ $questions = [
                         }
                     });
                     choosenOneVar.value=name=='quesT'?1:2
+                    submitTOF(choosenOneVar,id,correctAns)
                 };
                 function submitTOF(choosenOneVar,id,correctAns){
                     let errorProm=document.getElementById('showR'+id)
-                    if(choosenOneVar.value===0){
-                        errorProm.textContent="The input is empty"
-                        errorProm.style.color="red"
-                    }else if(choosenOneVar.value===correctAns){
+                    if(choosenOneVar.value===correctAns){
                         errorProm.textContent="Correct"
                         errorProm.style.color="green"
+                        if(choosenOneVar.first===false){
+                            score++
+                            scorePanel.textContent="Score = "+score
+                            choosenOneVar.first=true;
+                        }
                     }else{
                         errorProm.textContent="Incorrect"
                         errorProm.style.color="red"
+                        if(choosenOneVar.first===false){
+                            choosenOneVar.first=true;
+                        }
                     }
                 }
             </script>
@@ -688,17 +703,16 @@ $questions = [
                         <h1 class="questionTitle">This is question number $contRID</h1>
                         <h1 class="questionTitle">$contQuestion</h1>
                         <div class="questionsPlace">
-                            <div class="questionBut" id="quesA$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesA',$contRID)">$questionA</div>
-                            <div class="questionBut" id="quesB$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesB',$contRID)">$questionB</div>
-                            <div class="questionBut" id="quesC$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesC',$contRID)">$questionC</div>
-                            <div class="questionBut" id="quesD$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesD',$contRID)">$questionD</div>
+                            <div class="questionBut" id="quesA$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesA',$contRID,'$questionCorrect')">$questionA</div>
+                            <div class="questionBut" id="quesB$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesB',$contRID,'$questionCorrect')">$questionB</div>
+                            <div class="questionBut" id="quesC$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesC',$contRID,'$questionCorrect')">$questionC</div>
+                            <div class="questionBut" id="quesD$contRID" onclick="selectChoosenMCQS(event,contCO$contRID,'quesD',$contRID,'$questionCorrect')">$questionD</div>
                         </div>
                         <div class="recogArea">
                             <div class="resultShow" id="showR$contRID"></div>
-                            <button class="submitBut" id="submit$contRID" onclick="submitMCQS(contCO$contRID,$contRID,'$questionCorrect')">Submit</button>
                         </div>
                         <script>
-                            var contCO$contRID = { value: '' };
+                            var contCO$contRID = { value: '',first:false };
                         </script>
                     </div>
                     EOT;
@@ -712,15 +726,14 @@ $questions = [
                         <h1 class="questionTitle">This is question number $contRID</h1>
                         <h1 class="questionTitle">$contQuestion</h1>
                         <div class="questionsPlace">
-                            <div class="questionBut" id="quesT$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesT',$contRID)">True</div>
-                            <div class="questionBut" id="quesF$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesF',$contRID)">False</div>
+                            <div class="questionBut" id="quesT$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesT',$contRID,$questionCorrect)">True</div>
+                            <div class="questionBut" id="quesF$contRID" onclick="selectChoosenTOF(event,contCO$contRID,'quesF',$contRID,$questionCorrect)">False</div>
                         </div>
                         <div class="recogArea">
                             <div class="resultShow" id="showR$contRID"></div>
-                            <button class="submitBut" id="submit$contRID" onclick="submitTOF(contCO$contRID,$contRID,$questionCorrect)">Submit</button>
                         </div>
                         <script>
-                            var contCO$contRID = { value: 0 };
+                            var contCO$contRID = { value: 0,first:false };
                         </script>
                     </div>
                     EOT;
