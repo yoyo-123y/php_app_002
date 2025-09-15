@@ -503,7 +503,6 @@ $questions = [
             border-radius: 5px;
             z-index: 10;
             background-color: rgba(255, 244, 209, 1);
-            cursor: pointer;
             color: rgba(255, 0, 0, 1);
             font-size: 30px;
             display: flex;
